@@ -57,7 +57,7 @@ public final class HistoryIntegrityChecker {
             for (MessagesStorage.DialogHoleInfo info : dialogs) {
                 totalGap += info.totalGap;
             }
-            long previousTotal = prefs().getLong("lastTotalGap_" + account, -1);
+            long previousTotal = PreferenceLongs.get(prefs(), "lastTotalGap_" + account, -1);
             long deltaGap = previousTotal < 0 ? 0 : totalGap - previousTotal;
             final long finalTotalGap = totalGap;
             final long finalDeltaGap = deltaGap;
@@ -78,7 +78,7 @@ public final class HistoryIntegrityChecker {
                 totalGap += info.totalGap;
             }
             SharedPreferences prefs = prefs();
-            long previousTotal = prefs.getLong("lastTotalGap_" + account, -1);
+            long previousTotal = PreferenceLongs.get(prefs, "lastTotalGap_" + account, -1);
             long deltaGap = previousTotal < 0 ? 0 : totalGap - previousTotal;
             boolean anomalous = previousTotal >= 0 && deltaGap > ANOMALY_DELTA_THRESHOLD;
 

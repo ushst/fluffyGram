@@ -21,6 +21,7 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.ushastoe.fluffy.patches.AppearanceSettingsPatch;
 import org.ushastoe.fluffy.patches.FluffySettingsSyncPatch;
+import org.ushastoe.fluffy.utils.PreferenceLongs;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -201,7 +202,7 @@ public final class FluffySyncManager {
             return false;
         }
         String token = prefs.getString(KEY_SESSION_TOKEN, "");
-        long expiresAt = prefs.getLong(KEY_SESSION_EXPIRES_AT, 0L);
+        long expiresAt = PreferenceLongs.get(prefs, KEY_SESSION_EXPIRES_AT, 0L);
         String sessionUserId = prefs.getString(KEY_SESSION_USER_ID, "");
         if (TextUtils.isEmpty(token) || expiresAt <= System.currentTimeMillis() + SESSION_EXPIRY_MARGIN_MS) {
             return false;
@@ -241,7 +242,7 @@ public final class FluffySyncManager {
             return LocaleController.getString(R.string.FluffySyncStatusAuthRequired);
         }
         String action = prefs.getString(KEY_LAST_ACTION, "");
-        long timestamp = prefs.getLong(KEY_LAST_COMPLETED_AT, 0L);
+        long timestamp = PreferenceLongs.get(prefs, KEY_LAST_COMPLETED_AT, 0L);
         if (timestamp > 0L) {
             String time = DateFormat.getTimeFormat(ApplicationLoader.applicationContext).format(new Date(timestamp));
             if (ACTION_PULL.equals(action)) {
@@ -277,7 +278,7 @@ public final class FluffySyncManager {
         if (prefs == null) {
             return 0L;
         }
-        long until = prefs.getLong(KEY_COOLDOWN_UNTIL, 0L);
+        long until = PreferenceLongs.get(prefs, KEY_COOLDOWN_UNTIL, 0L);
         long remainingMs = until - System.currentTimeMillis();
         if (remainingMs <= 0L) {
             clearCooldown();

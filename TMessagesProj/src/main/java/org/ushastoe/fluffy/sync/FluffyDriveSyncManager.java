@@ -23,6 +23,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.ushastoe.fluffy.patches.NotificationDiagnosticsPatch;
 import org.ushastoe.fluffy.utils.FluffyConfigFileStore;
+import org.ushastoe.fluffy.utils.PreferenceLongs;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -104,7 +105,7 @@ public final class FluffyDriveSyncManager {
         if (preferences == null || !preferences.getBoolean(KEY_DRIVE_AUTHORIZED, false)) {
             return LocaleController.getString(R.string.FluffyDriveNotConnected);
         }
-        long backupAt = preferences.getLong(KEY_DRIVE_LAST_BACKUP_AT, 0L);
+        long backupAt = PreferenceLongs.get(preferences, KEY_DRIVE_LAST_BACKUP_AT, 0L);
         if (backupAt > 0L) {
             return LocaleController.getInstance().getFormatterYearMax().format(backupAt)
                     + " " + LocaleController.getInstance().getFormatterDay().format(backupAt);

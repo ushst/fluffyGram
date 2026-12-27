@@ -17,6 +17,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -96,13 +97,19 @@ public final class FluffyConfigFileStore {
                     continue;
                 }
                 SharedPreferences preferences = appContext.getSharedPreferences(storage, Context.MODE_PRIVATE);
+                Map<String, String> previousTypes = snapshotTypes(preferences);
+                JSONObject types = fileObject.optJSONObject("types");
                 SharedPreferences.Editor editor = preferences.edit();
                 editor.clear();
                 Iterator<String> keys = values.keys();
                 while (keys.hasNext()) {
                     String key = keys.next();
                     Object value = values.opt(key);
-                    putValue(editor, key, value);
+                    String type = types != null ? types.optString(key, "") : "";
+                    if (TextUtils.isEmpty(type)) {
+                        type = previousTypes.get(key);
+                    }
+                    putValue(editor, key, value, type);
                 }
                 editor.apply();
             }
@@ -123,7 +130,9 @@ public final class FluffyConfigFileStore {
             SharedPreferences preferences = context.getSharedPreferences(storage, Context.MODE_PRIVATE);
             JSONObject fileObject = new JSONObject();
             fileObject.put("storage", storage);
-            fileObject.put("values", toJson(preferences.getAll()));
+            Map<String, ?> allValues = preferences.getAll();
+            fileObject.put("values", toJson(allValues));
+            fileObject.put("types", toTypes(allValues));
             filesArray.put(fileObject);
         }
         root.put("files", filesArray);
@@ -165,8 +174,72 @@ public final class FluffyConfigFileStore {
         return object;
     }
 
-    private static void putValue(SharedPreferences.Editor editor, String key, Object value) {
+    private static JSONObject toTypes(Map<String, ?> allValues) throws Exception {
+        JSONObject object = new JSONObject();
+        for (Map.Entry<String, ?> entry : allValues.entrySet()) {
+            String type = typeOf(entry.getValue());
+            if (!TextUtils.isEmpty(entry.getKey()) && type != null) {
+                object.put(entry.getKey(), type);
+            }
+        }
+        return object;
+    }
+
+    private static Map<String, String> snapshotTypes(SharedPreferences preferences) {
+        Map<String, String> types = new HashMap<>();
+        if (preferences == null) {
+            return types;
+        }
+        for (Map.Entry<String, ?> entry : preferences.getAll().entrySet()) {
+            String type = typeOf(entry.getValue());
+            if (!TextUtils.isEmpty(entry.getKey()) && type != null) {
+                types.put(entry.getKey(), type);
+            }
+        }
+        return types;
+    }
+
+    private static String typeOf(Object value) {
+        if (value instanceof Boolean) {
+            return "boolean";
+        }
+        if (value instanceof Integer) {
+            return "int";
+        }
+        if (value instanceof Long) {
+            return "long";
+        }
+        if (value instanceof Float) {
+            return "float";
+        }
+        if (value instanceof String) {
+            return "string";
+        }
+        return null;
+    }
+
+    private static void putValue(SharedPreferences.Editor editor, String key, Object value, String type) {
         if (editor == null || TextUtils.isEmpty(key) || value == null || value == JSONObject.NULL) {
+            return;
+        }
+        if ("long".equals(type) && value instanceof Number) {
+            editor.putLong(key, ((Number) value).longValue());
+            return;
+        }
+        if ("int".equals(type) && value instanceof Number) {
+            editor.putInt(key, ((Number) value).intValue());
+            return;
+        }
+        if ("float".equals(type) && value instanceof Number) {
+            editor.putFloat(key, ((Number) value).floatValue());
+            return;
+        }
+        if ("boolean".equals(type) && value instanceof Boolean) {
+            editor.putBoolean(key, (Boolean) value);
+            return;
+        }
+        if ("string".equals(type)) {
+            editor.putString(key, String.valueOf(value));
             return;
         }
         if (value instanceof Boolean) {
