@@ -8,6 +8,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.UserConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,7 @@ public final class MainTabsConfigPatch {
     public static final int TAB_CONTACTS = 1;
     public static final int TAB_SETTINGS = 2;
     public static final int TAB_PROFILE = 3;
+    public static final int TAB_NEWS = 4;
     public static final int TAB_ACTION_NONE = 0;
     public static final int TAB_ACTION_OPEN_SAVED_MESSAGES = 1;
     public static final int TAB_ACTION_OPEN_ACCOUNT_SELECTOR = 2;
@@ -43,11 +46,19 @@ public final class MainTabsConfigPatch {
             TAB_SETTINGS,
             TAB_PROFILE
     };
+    /** Every optional tab. News is not shown until the user adds it. */
+    private static final int[] OPTIONAL_TYPES = new int[] {
+            TAB_CONTACTS,
+            TAB_SETTINGS,
+            TAB_PROFILE,
+            TAB_NEWS
+    };
     private static final int[] AVAILABLE_TYPES = new int[] {
             TAB_CHATS,
             TAB_CONTACTS,
             TAB_SETTINGS,
-            TAB_PROFILE
+            TAB_PROFILE,
+            TAB_NEWS
     };
 
     private MainTabsConfigPatch() {
@@ -117,11 +128,17 @@ public final class MainTabsConfigPatch {
         }
     }
 
+    private static boolean isNewsAllowed() {
+        return MessagesController.getInstance(UserConfig.selectedAccount).newsFeedAllowed();
+    }
+
     public static int[] getVisibleTabTypes() {
         ArrayList<Integer> result = new ArrayList<>();
         result.add(TAB_CHATS);
         for (int type : getOptionalVisibleTypes()) {
-            result.add(type);
+            if (type != TAB_NEWS || isNewsAllowed()) {
+                result.add(type);
+            }
         }
         return toIntArray(result);
     }
@@ -150,8 +167,8 @@ public final class MainTabsConfigPatch {
     public static int[] getHiddenOptionalTypes() {
         ArrayList<Integer> hidden = new ArrayList<>();
         int[] visible = getOptionalVisibleTypes();
-        for (int type : DEFAULT_OPTIONAL_TYPES) {
-            if (indexOf(visible, type) < 0) {
+        for (int type : OPTIONAL_TYPES) {
+            if (indexOf(visible, type) < 0 && (type != TAB_NEWS || isNewsAllowed())) {
                 hidden.add(type);
             }
         }
@@ -225,6 +242,8 @@ public final class MainTabsConfigPatch {
 
     public static String getConfigSignature() {
         return serialize(getOptionalVisibleTypes())
+                + "|"
+                + isNewsAllowed()
                 + "|"
                 + serializeDialogIds(getQuickDialogIds())
                 + "|"
@@ -538,7 +557,7 @@ public final class MainTabsConfigPatch {
     }
 
     private static boolean isOptionalType(int type) {
-        return type == TAB_CONTACTS || type == TAB_SETTINGS || type == TAB_PROFILE;
+        return type == TAB_CONTACTS || type == TAB_SETTINGS || type == TAB_PROFILE || type == TAB_NEWS;
     }
 
     private static String getTabActionKey(String prefix, int tabType) {
@@ -553,6 +572,8 @@ public final class MainTabsConfigPatch {
                 return "settings";
             case TAB_PROFILE:
                 return "profile";
+            case TAB_NEWS:
+                return "news";
             case TAB_CHATS:
             default:
                 return "chats";
@@ -641,6 +662,9 @@ public final class MainTabsConfigPatch {
         if ("settings".equals(raw)) {
             return TAB_SETTINGS;
         }
+        if ("news".equals(raw)) {
+            return TAB_NEWS;
+        }
         if ("profile".equals(raw)) {
             return TAB_PROFILE;
         }
@@ -662,6 +686,9 @@ public final class MainTabsConfigPatch {
                     break;
                 case TAB_PROFILE:
                     names.add("profile");
+                    break;
+                case TAB_NEWS:
+                    names.add("news");
                     break;
                 case TAB_CHATS:
                     names.add("chats");

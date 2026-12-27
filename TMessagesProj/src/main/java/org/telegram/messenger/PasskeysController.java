@@ -1,7 +1,6 @@
 package org.telegram.messenger;
 
 import android.content.Context;
-import android.os.Build;
 import android.os.CancellationSignal;
 
 import androidx.annotation.NonNull;

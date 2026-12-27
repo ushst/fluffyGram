@@ -1,4 +1,4 @@
-FROM gradle:8.13-jdk17
+FROM gradle:9.9.2-jdk17
 
 ENV ANDROID_CMDLINE_TOOLS_VERSION=15859902
 ENV ANDROID_SDK_URL=https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS_VERSION}_latest.zip
@@ -36,6 +36,9 @@ RUN sdkmanager \
 CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
     mkdir -p /home/gradle/TMessagesProj/build/outputs/bundle && \
     mkdir -p /home/source/TMessagesProj/build/outputs/native-debug-symbols && \
+    mkdir -p /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_App \
+             /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_AppHuawei \
+             /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_AppStandalone && \
     cp -R /home/source/. /home/gradle && \
     cd /home/gradle && \
     gradle :TMessagesProj_App:bundleBundleAfat_SDK23Release && \

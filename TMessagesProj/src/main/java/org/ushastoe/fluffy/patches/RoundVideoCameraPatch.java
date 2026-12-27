@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
+import org.telegram.utils.recorder.round.RoundVideoSession;
 
 public final class RoundVideoCameraPatch {
 
@@ -26,16 +27,14 @@ public final class RoundVideoCameraPatch {
     private RoundVideoCameraPatch() {
     }
 
-    public static boolean resolveInitialFrontCamera(boolean fromPaused, boolean currentFrontface) {
+    /** With the feature off, Telegram reopens the last used camera. */
+    public static RoundVideoSession.CameraFacing resolveInitialFacing(RoundVideoSession.CameraFacing lastUsed) {
         if (!AppearanceSettingsPatch.isRoundVideoCameraFeatureEnabled()) {
-            return fromPaused ? currentFrontface : true;
-        }
-        if (fromPaused) {
-            return currentFrontface;
+            return lastUsed;
         }
         boolean frontface = AppearanceSettingsPatch.useFrontRoundVideoCameraByDefault();
         setCurrentFrontCamera(frontface);
-        return frontface;
+        return frontface ? RoundVideoSession.CameraFacing.FRONT : RoundVideoSession.CameraFacing.BACK;
     }
 
     public static void setCurrentFrontCamera(boolean frontface) {

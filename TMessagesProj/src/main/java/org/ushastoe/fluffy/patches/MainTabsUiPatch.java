@@ -50,26 +50,32 @@ public final class MainTabsUiPatch {
         if (tabs == null) {
             return null;
         }
-        if (type == MainTabsConfigPatch.TAB_CONTACTS) {
+        if (type == MainTabsConfigPatch.TAB_NEWS) {
             return tabs[1];
         }
+        if (type == MainTabsConfigPatch.TAB_CONTACTS) {
+            return tabs[2];
+        }
         if (type == MainTabsConfigPatch.TAB_SETTINGS) {
-            return showCallsTab ? tabs[3] : tabs[2];
+            return showCallsTab ? tabs[4] : tabs[3];
         }
         if (type == MainTabsConfigPatch.TAB_PROFILE) {
-            return tabs[4];
+            return tabs[5];
         }
         return tabs[0];
     }
 
     public static int getTabTypeForIndex(int index) {
         if (index == 1) {
+            return MainTabsConfigPatch.TAB_NEWS;
+        }
+        if (index == 2) {
             return MainTabsConfigPatch.TAB_CONTACTS;
         }
-        if (index == 2 || index == 3) {
+        if (index == 3 || index == 4) {
             return MainTabsConfigPatch.TAB_SETTINGS;
         }
-        if (index == 4) {
+        if (index == 5) {
             return MainTabsConfigPatch.TAB_PROFILE;
         }
         return MainTabsConfigPatch.TAB_CHATS;
@@ -83,10 +89,10 @@ public final class MainTabsUiPatch {
     }
 
     public static boolean isTabIndexActive(boolean showCallsTab, MainTabsUiState state, int index) {
-        if (index == 2) {
+        if (index == 3) {
             return !showCallsTab && MainTabsConfigPatch.getPositionForType(state.visibleTabTypes, MainTabsConfigPatch.TAB_SETTINGS) >= 0;
         }
-        if (index == 3) {
+        if (index == 4) {
             return showCallsTab && MainTabsConfigPatch.getPositionForType(state.visibleTabTypes, MainTabsConfigPatch.TAB_SETTINGS) >= 0;
         }
         return MainTabsConfigPatch.getPositionForType(state.visibleTabTypes, getTabTypeForIndex(index)) >= 0;

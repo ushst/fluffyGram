@@ -13,7 +13,7 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
-import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceColor;
+import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.ui.Components.glass.GlassTabView;
 import org.telegram.ui.DialogsActivity;
 import org.telegram.ui.MainTabsLayout;
@@ -36,7 +36,7 @@ public class FluffyTabsNavbarPreviewView extends FrameLayout {
     private final GlassTabView[] previewTabs;
     private final MainTabsUiHost previewHost = new PreviewHost();
     private final View topGlassView;
-    private final BlurredBackgroundSourceColor backgroundSourceColor;
+    private final GlassSourceColor backgroundSourceColor;
     private final BlurredBackgroundDrawable tabsViewBackground;
     private final BlurredBackgroundDrawable topGlassBackground;
 
@@ -62,7 +62,7 @@ public class FluffyTabsNavbarPreviewView extends FrameLayout {
                 org.telegram.messenger.AndroidUtilities.dp(DialogsActivity.MAIN_TABS_MARGIN + 4)
         );
 
-        backgroundSourceColor = new BlurredBackgroundSourceColor();
+        backgroundSourceColor = new GlassSourceColor();
         backgroundSourceColor.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
         BlurredBackgroundDrawableViewFactory factory = new BlurredBackgroundDrawableViewFactory(backgroundSourceColor);
         tabsViewBackground = factory.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourcesProvider));
@@ -124,12 +124,13 @@ public class FluffyTabsNavbarPreviewView extends FrameLayout {
     }
 
     private GlassTabView[] createPreviewTabs(Context context) {
-        GlassTabView[] tabs = new GlassTabView[5];
+        GlassTabView[] tabs = new GlassTabView[6];
         tabs[0] = GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-        tabs[1] = GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
-        tabs[2] = GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
-        tabs[3] = GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
-        tabs[4] = GlassTabView.createAvatar(context, resourcesProvider, currentAccount, R.string.MainTabsProfile);
+        tabs[1] = GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle);
+        tabs[2] = GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
+        tabs[3] = GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
+        tabs[4] = GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
+        tabs[5] = GlassTabView.createAvatar(context, resourcesProvider, currentAccount, R.string.MainTabsProfile);
         for (GlassTabView tab : tabs) {
             if (tab != null) {
                 tab.setCounterBelowIcon(true);

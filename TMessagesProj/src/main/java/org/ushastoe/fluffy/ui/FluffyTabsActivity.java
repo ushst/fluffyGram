@@ -556,6 +556,8 @@ public class FluffyTabsActivity extends BaseFragment {
                 return LocaleController.getString(R.string.Settings);
             case MainTabsConfigPatch.TAB_PROFILE:
                 return LocaleController.getString(R.string.MainTabsProfile);
+            case MainTabsConfigPatch.TAB_NEWS:
+                return LocaleController.getString(R.string.NewsTitle);
             case MainTabsConfigPatch.TAB_CHATS:
             default:
                 return LocaleController.getString(R.string.MainTabsChats);
@@ -753,6 +755,8 @@ public class FluffyTabsActivity extends BaseFragment {
                 return R.drawable.msg_contacts;
             case MainTabsConfigPatch.TAB_SETTINGS:
                 return R.drawable.msg_settings;
+            case MainTabsConfigPatch.TAB_NEWS:
+                return R.drawable.msg_channel;
             case MainTabsConfigPatch.TAB_CHATS:
             default:
                 return R.drawable.msg_message;
