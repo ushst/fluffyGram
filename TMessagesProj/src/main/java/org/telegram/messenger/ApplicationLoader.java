@@ -300,12 +300,12 @@ public class ApplicationLoader extends Application {
         }
 
         super.onCreate();
-        FluffyLocalLogHook.onApplicationCreated(this);
 
         // The widget engine's isolated process has no files, network or accounts: none of the client starts there.
         if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
             return;
         }
+        FluffyLocalLogHook.onApplicationCreated(this);
 
         // AndroidUtilities must be initialized before FileLog
         final String helloWorld = AndroidUtilities.getHelloWorld();

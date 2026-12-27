@@ -23,6 +23,9 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
     @Override
     public void onCreate() {
         super.onCreate();
+        if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
+            return;
+        }
         AppFontHook.initializeGlobalOverride();
         AppFontHook.onFontChanged();
         SyncSettingsHook.initialize(this);
