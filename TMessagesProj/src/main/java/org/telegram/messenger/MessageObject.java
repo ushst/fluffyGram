@@ -106,6 +106,7 @@ import org.telegram.ui.web.BotWebViewContainer;
 import org.ushastoe.fluffy.hooks.AppFontHook;
 import org.ushastoe.fluffy.hooks.FluffySettingsDeepLinkHook;
 import org.ushastoe.fluffy.hooks.LocalMessageFakeEditHook;
+import org.ushastoe.fluffy.hooks.ViewOnceKeepHook;
 import org.ushastoe.fluffy.hooks.MessageTranslitMenuHook;
 import org.ushastoe.fluffy.hooks.QuickShareMediaHook;
 import org.telegram.utils.code.highlight.CodeHighlighting;
@@ -1931,6 +1932,7 @@ public class MessageObject {
         eventId = eid;
         wasUnread = !messageOwner.out && messageOwner.unread;
         LocalMessageFakeEditHook.applyStoredEdit(this);
+        ViewOnceKeepHook.restore(this);
 
         if (message.replyMessage != null) {
             replyMessageObject = new MessageObject(currentAccount, message.replyMessage, null, users, chats, sUsers, sChats, false, checkMediaExists, eid);
@@ -12005,6 +12007,10 @@ public class MessageObject {
                 if (!mediaExists) {
                     mediaExists = file.exists();
                 }
+            }
+            if (!mediaExists && ViewOnceKeepHook.useLocalPhoto(this)) {
+                mediaExists = true;
+                attachPathExists = true;
             }
         }
         if (!mediaExists && type == TYPE_GIF || type == TYPE_VIDEO || type == TYPE_FILE || type == TYPE_VOICE || type == TYPE_MUSIC || type == TYPE_ROUND_VIDEO) {

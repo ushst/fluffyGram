@@ -159,6 +159,39 @@ public final class LocalMessageArchiveStore {
         }
     }
 
+    public static void removeDeletedSnapshots(long dialogId, ArrayList<Integer> messageIds) {
+        if (dialogId == 0 || messageIds == null || messageIds.isEmpty()) {
+            return;
+        }
+        StringBuilder messageIdList = new StringBuilder();
+        for (int i = 0; i < messageIds.size(); i++) {
+            Integer messageId = messageIds.get(i);
+            if (messageId == null || messageId <= 0) {
+                continue;
+            }
+            if (messageIdList.length() > 0) {
+                messageIdList.append(',');
+            }
+            messageIdList.append(messageId.intValue());
+        }
+        if (messageIdList.length() == 0) {
+            return;
+        }
+        synchronized (LOCK) {
+            SQLiteDatabase database = getDatabaseLocked();
+            database.beginTransaction();
+            try {
+                String messageIdMatch = COL_DIALOG_ID + " = ? AND " + COL_MESSAGE_ID + " IN (" + messageIdList + ")";
+                database.delete(TABLE_DELETED_SNAPSHOTS, messageIdMatch, new String[]{String.valueOf(dialogId)});
+                database.delete(TABLE_ENTRIES, messageIdMatch + " AND " + COL_SOURCE + " = ?",
+                        new String[]{String.valueOf(dialogId), SOURCE_DELETED});
+                database.setTransactionSuccessful();
+            } finally {
+                database.endTransaction();
+            }
+        }
+    }
+
     public static void putDeletedSnapshot(TLRPC.Message message, long topicId) {
         if (message == null || message.id == 0) {
             return;

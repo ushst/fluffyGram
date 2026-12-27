@@ -245,6 +245,8 @@
     <string name="FluffyGoToFirstMessageInfo">Adds a chat menu action that jumps to the beginning of the current chat history.</string>
     <string name="FluffyQuickSharePrivateMedia">Quick share on private media</string>
     <string name="FluffyQuickSharePrivateMediaInfo">Shows the quick share button on media messages in private chats.</string>
+    <string name="FluffyKeepViewOnce">Keep view-once media</string>
+    <string name="FluffyKeepViewOnceInfo">When you open a view-once photo, video, or voice message, the other person still sees it as read and deleted. The file stays in this chat on this device.</string>
     <string name="FluffySendCommentAfterForward">Send comment after forwarding</string>
     <string name="FluffySendCommentAfterForwardInfo">When forwarding messages with a typed comment, send the forwarded messages first and the comment after them.</string>
     <string name="FluffyUnlimitedUnarchivedPins">Unlimited unarchived pins</string>

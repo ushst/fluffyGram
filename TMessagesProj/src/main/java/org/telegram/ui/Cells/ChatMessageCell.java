@@ -220,6 +220,7 @@ import org.telegram.ui.Components.URLSpanMono;
 import org.telegram.ui.Components.URLSpanNoUnderline;
 import org.telegram.ui.Components.VectorAvatarThumbDrawable;
 import org.ushastoe.fluffy.hooks.AppearanceSettingsHook;
+import org.ushastoe.fluffy.hooks.ViewOnceKeepHook;
 import org.ushastoe.fluffy.hooks.EditedMessageIndicatorHook;
 import org.ushastoe.fluffy.hooks.DeletedMessageIndicatorHook;
 import org.ushastoe.fluffy.hooks.EmojiPackPreviewHook;
@@ -10399,6 +10400,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     } else if (messageObject.type == MessageObject.TYPE_PHOTO) {
                         if (messageObject.useCustomPhoto) {
                             photoImage.setImageBitmap(getResources().getDrawable(R.drawable.theme_preview_image));
+                        } else if (ViewOnceKeepHook.useLocalPhoto(messageObject)) {
+                            photoImage.setImage(ImageLocation.getForPath(messageObject.messageOwner.attachPath), currentPhotoFilter, ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), currentPhotoFilterThumb, currentPhotoObjectThumbStripped, 0, null, messageObject, cacheType);
                         } else {
                             if (currentPhotoObject != null) {
                                 boolean photoExist = true;

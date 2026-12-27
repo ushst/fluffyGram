@@ -58,6 +58,7 @@ import org.telegram.ui.DialogsActivity;
 import org.telegram.ui.EditWidgetActivity;
 import org.telegram.ui.Stories.StoriesController;
 import org.ushastoe.fluffy.hooks.LocalMessageArchiveHook;
+import org.ushastoe.fluffy.hooks.ViewOnceKeepHook;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -4755,19 +4756,22 @@ public class MessagesStorage extends BaseController {
                         message.readAttachPath(data, getUserConfig().clientUserId);
                         data.reuse();
                         if (message.media != null) {
-                            if (!addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, true)) {
-                                continue;
-                            } else {
-                                if (message.media.document != null) {
-                                    message.media.document = new TLRPC.TL_documentEmpty();
-                                } else if (message.media.photo != null) {
-                                    message.media.photo = new TLRPC.TL_photoEmpty();
-                                }
-                            }
-                            message.media.flags = message.media.flags & ~1;
                             message.id = cursor.intValue(1);
                             message.date = cursor.intValue(2);
                             message.dialog_id = cursor.longValue(3);
+                            boolean keptViewOnce = ViewOnceKeepHook.protectFromWipe(currentAccount, message);
+                            if (!keptViewOnce) {
+                                if (!addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, true)) {
+                                    continue;
+                                } else {
+                                    if (message.media.document != null) {
+                                        message.media.document = new TLRPC.TL_documentEmpty();
+                                    } else if (message.media.photo != null) {
+                                        message.media.photo = new TLRPC.TL_photoEmpty();
+                                    }
+                                }
+                                message.media.flags = message.media.flags & ~1;
+                            }
                             NativeByteBuffer customParams = cursor.byteBufferValue(4);
                             if (customParams != null) {
                                 MessageCustomParamsHelper.readLocalParams(message, customParams);
@@ -4868,7 +4872,11 @@ public class MessagesStorage extends BaseController {
                     }
                     AndroidUtilities.runOnUIThread(() -> {
                         for (int a = 0; a < messages.size(); a++) {
-                            getNotificationCenter().postNotificationName(NotificationCenter.updateMessageMedia, messages.get(a));
+                            TLRPC.Message updated = messages.get(a);
+                            if (ViewOnceKeepHook.shouldSuppressMediaUpdate(currentAccount, updated)) {
+                                continue;
+                            }
+                            getNotificationCenter().postNotificationName(NotificationCenter.updateMessageMedia, updated);
                         }
                     });
                 }
@@ -11926,6 +11934,7 @@ public class MessagesStorage extends BaseController {
     }
 
     private void putMessagesInternal(ArrayList<TLRPC.Message> messages, boolean withTransaction, boolean doNotUpdateDialogDate, int downloadMask, boolean ifNoLastMessage, int mode, long threadMessageId) {
+        ViewOnceKeepHook.restoreStored(currentAccount, messages);
         if (messages != null) {
             ArrayList<TL_ephemeral.EphemeralMessage> ephemeralMessages = null;
             for (TLRPC.Message message : messages) {
@@ -14705,7 +14714,9 @@ public class MessagesStorage extends BaseController {
                             TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                             message.readAttachPath(data, currentUser);
                             message.dialog_id = did;
-                            LocalMessageArchiveHook.captureDeletedMessage(message, 0);
+                            if (did != currentUser) {
+                                LocalMessageArchiveHook.captureDeletedMessage(message, 0);
+                            }
                             if (deletedMessages != null) {
                                 deletedMessages.add(message);
                             }
@@ -14753,7 +14764,9 @@ public class MessagesStorage extends BaseController {
                             message.readAttachPath(data, getUserConfig().clientUserId);
                             message.dialog_id = did;
                             data.reuse();
-                            LocalMessageArchiveHook.captureDeletedMessage(message, MessageObject.getTopicId(currentAccount, message, getForumTypeFlags(did)));
+                            if (did != currentUser) {
+                                LocalMessageArchiveHook.captureDeletedMessage(message, MessageObject.getTopicId(currentAccount, message, getForumTypeFlags(did)));
+                            }
                             addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, false);
                             if (message.action instanceof TLRPC.TL_messageActionTopicCreate) {
                                 if (topicsToDelete == null) {

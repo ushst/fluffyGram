@@ -329,6 +329,8 @@
     <string name="FluffyGoToFirstMessageInfo">Добавляет действие в меню чата для перехода к началу истории текущего чата.</string>
     <string name="FluffyQuickSharePrivateMedia">Быстрый шэринг медиа в личках</string>
     <string name="FluffyQuickSharePrivateMediaInfo">Показывает кнопку быстрого шэринга на медиа-сообщениях в личных чатах.</string>
+    <string name="FluffyKeepViewOnce">Оставлять одноразовые медиа</string>
+    <string name="FluffyKeepViewOnceInfo">Когда вы открываете одноразовое фото, видео или голосовое, собеседник видит, что оно прочитано и удалено. У вас сообщение остаётся в этом чате.</string>
     <string name="FluffySendCommentAfterForward">Отправлять комментарий после пересылки</string>
     <string name="FluffySendCommentAfterForwardInfo">При пересылке сообщений с набранным комментарием сначала отправляет пересланные сообщения, а затем комментарий.</string>
     <string name="FluffyUnlimitedUnarchivedPins">Безлимитные закрепы вне архива</string>

@@ -8212,7 +8212,7 @@ public class AlertsCreator {
                 if (mergeDialogId != 0 && selectedMessage.messageOwner.peer_id != null && selectedMessage.messageOwner.peer_id.chat_id == -mergeDialogId) {
                     thisDialogId = mergeDialogId;
                 }
-                LocalMessageArchiveHook.onDeleteDialogChoice(thisDialogId, ids, preserveLocally[0]);
+                LocalMessageArchiveHook.onDeleteDialogChoice(thisDialogId, ids, preserveLocally[0] && !isSavedMessages);
                 if (!ids.isEmpty()) {
                     MessagesController.getInstance(currentAccount).deleteMessages(ids, random_ids, encryptedChat, thisDialogId, topicId, deleteForAll[0], mode);
                 }
@@ -8235,7 +8235,7 @@ public class AlertsCreator {
                             }
                         }
                     }
-                    LocalMessageArchiveHook.onDeleteDialogChoice((a == 1 && mergeDialogId != 0) ? mergeDialogId : thisDialogId, ids, preserveLocally[0]);
+                    LocalMessageArchiveHook.onDeleteDialogChoice((a == 1 && mergeDialogId != 0) ? mergeDialogId : thisDialogId, ids, preserveLocally[0] && !isSavedMessages);
                     MessagesController.getInstance(currentAccount).deleteMessages(ids, random_ids, encryptedChat, (a == 1 && mergeDialogId != 0) ? mergeDialogId : thisDialogId, topicId, deleteForAll[0], mode);
                     selectedMessages[a].clear();
                 }

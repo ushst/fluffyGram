@@ -9337,6 +9337,9 @@ public class MessagesController extends BaseController implements NotificationCe
             } else if (welcomeMessages) {
                 getMessagesStorage().markMessagesAsDeleted(dialogId, messages, true, false, ChatActivity.MODE_WELCOME_MESSAGES, topicId);
             } else {
+                if (mode == ChatActivity.MODE_SAVED || dialogId == getUserConfig().getClientUserId()) {
+                    LocalMessageArchiveHook.onDeleteDialogChoice(dialogId, messages, false);
+                }
                 LocalMessageArchiveHook.onDeleteRequest(dialogId, messages, forAll);
                 if (channelId == 0) {
                     for (int a = 0; a < messages.size(); a++) {
@@ -12074,7 +12077,10 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         // Restore archived deleted messages only after putMessages so hole
         // closing uses the real server/cache page bounds, not the archive.
-        LocalMessageArchiveHook.restoreDeletedMessages(dialogId, threadMessageId, mode, messagesRes.messages);
+        // Saved Messages / Избранное must not be resurrected from that archive.
+        if (mode != ChatActivity.MODE_SAVED && dialogId != getUserConfig().getClientUserId()) {
+            LocalMessageArchiveHook.restoreDeletedMessages(dialogId, threadMessageId, mode, messagesRes.messages);
+        }
         size = messagesRes.messages.size();
 
         if (!needProcess && DialogObject.isEncryptedDialog(dialogId)) {

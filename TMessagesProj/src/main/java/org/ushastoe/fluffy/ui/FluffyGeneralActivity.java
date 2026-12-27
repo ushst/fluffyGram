@@ -35,6 +35,7 @@ import org.ushastoe.fluffy.hooks.InAppCameraSettingsHook;
 import org.ushastoe.fluffy.hooks.QuickShareMediaHook;
 import org.ushastoe.fluffy.hooks.TextUndoRedoHook;
 import org.ushastoe.fluffy.hooks.UnlimitedPinsHook;
+import org.ushastoe.fluffy.hooks.ViewOnceKeepHook;
 import org.ushastoe.fluffy.patches.FluffySettingsDeepLinkPatch;
 import org.ushastoe.fluffy.utils.FluffySettingsTargetAnimator;
 
@@ -80,6 +81,8 @@ public class FluffyGeneralActivity extends BaseFragment {
     private static final int ROW_SMART_REPLY_HISTORY_VIEW = 27;
     private static final int ROW_CHANNEL_READ_AND_NEXT = 28;
     private static final int ROW_CHANNEL_READ_AND_NEXT_INFO = 29;
+    private static final int ROW_KEEP_VIEW_ONCE = 30;
+    private static final int ROW_KEEP_VIEW_ONCE_INFO = 31;
 
     private RecyclerListView listView;
     private ListAdapter adapter;
@@ -189,6 +192,12 @@ public class FluffyGeneralActivity extends BaseFragment {
                 if (view instanceof TextCheckCell) {
                     ((TextCheckCell) view).setChecked(enabled);
                 }
+            } else if (item.id == ROW_KEEP_VIEW_ONCE) {
+                boolean enabled = !ViewOnceKeepHook.isEnabled();
+                ViewOnceKeepHook.setEnabled(enabled);
+                if (view instanceof TextCheckCell) {
+                    ((TextCheckCell) view).setChecked(enabled);
+                }
             } else if (item.id == ROW_UNLIMITED_PINS) {
                 boolean enabled = !UnlimitedPinsHook.isEnabled();
                 UnlimitedPinsHook.setEnabled(enabled);
@@ -263,6 +272,8 @@ public class FluffyGeneralActivity extends BaseFragment {
         items.add(new ItemInner(VIEW_TYPE_INFO, ROW_FORWARDED_ORIGINAL_REACTIONS_INFO, LocaleController.getString(R.string.FluffyForwardedOriginalReactionsInfo), false));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ROW_QUICK_SHARE_MEDIA, LocaleController.getString(R.string.FluffyQuickSharePrivateMedia), QuickShareMediaHook.isEnabled()));
         items.add(new ItemInner(VIEW_TYPE_INFO, ROW_QUICK_SHARE_MEDIA_INFO, LocaleController.getString(R.string.FluffyQuickSharePrivateMediaInfo), false));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ROW_KEEP_VIEW_ONCE, LocaleController.getString(R.string.FluffyKeepViewOnce), ViewOnceKeepHook.isEnabled()));
+        items.add(new ItemInner(VIEW_TYPE_INFO, ROW_KEEP_VIEW_ONCE_INFO, LocaleController.getString(R.string.FluffyKeepViewOnceInfo), false));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ROW_UNLIMITED_PINS, LocaleController.getString(R.string.FluffyUnlimitedUnarchivedPins), UnlimitedPinsHook.isEnabled()));
         items.add(new ItemInner(VIEW_TYPE_INFO, ROW_UNLIMITED_PINS_INFO, LocaleController.getString(R.string.FluffyUnlimitedUnarchivedPinsInfo), false));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ROW_SMART_REPLY, LocaleController.getString(R.string.FluffySmartReply), AppearanceSettingsHook.isSmartReplyEnabled()));
@@ -325,6 +336,8 @@ public class FluffyGeneralActivity extends BaseFragment {
             link = FluffySettingsDeepLinkPatch.buildSettingsLink("general", "forwarded-original-reactions");
         } else if (item.id == ROW_QUICK_SHARE_MEDIA || item.id == ROW_QUICK_SHARE_MEDIA_INFO) {
             link = FluffySettingsDeepLinkPatch.buildSettingsLink("general", "quick-share-private-media");
+        } else if (item.id == ROW_KEEP_VIEW_ONCE || item.id == ROW_KEEP_VIEW_ONCE_INFO) {
+            link = FluffySettingsDeepLinkPatch.buildSettingsLink("general", "keep-view-once");
         } else if (item.id == ROW_UNLIMITED_PINS || item.id == ROW_UNLIMITED_PINS_INFO) {
             link = FluffySettingsDeepLinkPatch.buildSettingsLink("general", "unlimited-unarchived-pins");
         } else if (item.id == ROW_SMART_REPLY || item.id == ROW_SMART_REPLY_INFO) {
@@ -397,6 +410,9 @@ public class FluffyGeneralActivity extends BaseFragment {
         }
         if ("quick-share-private-media".equals(target)) {
             return ROW_QUICK_SHARE_MEDIA;
+        }
+        if ("keep-view-once".equals(target)) {
+            return ROW_KEEP_VIEW_ONCE;
         }
         if ("unlimited-unarchived-pins".equals(target)) {
             return ROW_UNLIMITED_PINS;

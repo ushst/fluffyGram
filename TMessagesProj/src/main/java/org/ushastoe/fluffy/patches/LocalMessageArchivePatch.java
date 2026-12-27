@@ -147,6 +147,9 @@ public final class LocalMessageArchivePatch {
                 }
             }
         }
+        if (!preserveLocally) {
+            LocalMessageArchiveStore.removeDeletedSnapshots(dialogId, messageIds);
+        }
     }
 
     public static void captureDeletedMessage(TLRPC.Message message, long topicId) {
@@ -172,7 +175,7 @@ public final class LocalMessageArchivePatch {
     }
 
     public static void restoreDeletedMessages(long dialogId, long topicId, int mode, java.util.ArrayList<TLRPC.Message> messages) {
-        if (!PremiumSettingsPatch.isSaveDeletedMessagesEnabled()) {
+        if (!PremiumSettingsPatch.isSaveDeletedMessagesEnabled() || mode == ChatActivity.MODE_SAVED) {
             return;
         }
         int before = messages != null ? messages.size() : -1;

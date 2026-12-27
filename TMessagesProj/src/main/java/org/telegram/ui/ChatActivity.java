@@ -277,6 +277,7 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.ushastoe.fluffy.hooks.AiEditorButtonHook;
 import org.ushastoe.fluffy.hooks.SmartReplyHook;
 import org.ushastoe.fluffy.hooks.ChannelReadAndNextHook;
+import org.ushastoe.fluffy.hooks.ViewOnceKeepHook;
 import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
 import org.telegram.ui.Components.blur3.DownscaleScrollableNoiseSuppressor;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed;
@@ -15823,6 +15824,7 @@ public class ChatActivity extends BaseFragment implements
             return null;
         }
         if (readNow) {
+            ViewOnceKeepHook.capture(messageObject);
             final boolean delete = messageObject.messageOwner.ttl != 0x7FFFFFFF;
             final int ttl = messageObject.messageOwner.ttl == 0x7FFFFFFF ? 0 : messageObject.messageOwner.ttl;
             messageObject.messageOwner.destroyTime = ttl + getConnectionsManager().getCurrentTime();
@@ -15834,6 +15836,7 @@ public class ChatActivity extends BaseFragment implements
             return null;
         } else {
             return () -> {
+                ViewOnceKeepHook.capture(messageObject);
                 final boolean delete = messageObject.messageOwner.ttl != 0x7FFFFFFF;
                 final int ttl = messageObject.messageOwner.ttl == 0x7FFFFFFF ? 0 : messageObject.messageOwner.ttl;
                 messageObject.messageOwner.destroyTime = ttl + getConnectionsManager().getCurrentTime();
@@ -15848,6 +15851,10 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private Runnable sendSecretMediaDelete(MessageObject messageObject) {
+        if (ViewOnceKeepHook.wantsKeep(messageObject)) {
+            ViewOnceKeepHook.capture(messageObject);
+            return () -> ViewOnceKeepHook.reveal(messageObject);
+        }
         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.ttl != 0x7FFFFFFF) {
             return null;
         }
