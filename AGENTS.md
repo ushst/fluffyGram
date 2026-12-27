@@ -1,5 +1,7 @@
 # Fluffy Patch Workflow
 
+Human-oriented repo guide: `REPO.md`.
+
 ## Project Index / Fast Navigation
 Before broad source searches, use `python3 scripts/project_index.py '<class-or-method>'`.
 The local `.project-index.json` maps source paths and declaration names to line numbers.
